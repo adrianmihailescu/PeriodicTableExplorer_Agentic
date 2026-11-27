@@ -308,7 +308,7 @@ button {
   border-radius: 6px;
   background: color-mix(in srgb, var(--tile-color) 45%, white);
   cursor: pointer;
-  transition: box-shadow .12s, filter .12s;
+  transition: filter .12s;
 }
 
 .element-tile.has-market-data {
@@ -340,7 +340,6 @@ button {
 .element-tile:hover {
   z-index: 2;
   filter: saturate(1.12);
-  box-shadow: 0 5px 12px rgba(37, 71, 111, .16);
 }
 
 .element-tile.is-selected {
@@ -916,10 +915,25 @@ button {
   stroke-width: 1.6;
 }
 
+.shell-group {
+  cursor: pointer;
+  outline: none;
+}
+
+.shell-group:focus-visible .electron-orbit,
+.shell-group.is-selected .electron-orbit {
+  stroke: #397bd0;
+  stroke-width: 2.8;
+}
+
 .shell-electron {
   fill: #454545;
   stroke: white;
   stroke-width: 1.3;
+}
+
+.shell-group.is-selected .shell-electron {
+  fill: #397bd0;
 }
 
 .shell-nucleus {
@@ -948,8 +962,9 @@ button {
 .electron-shell-key li {
   display: flex;
   min-width: 0;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
   gap: 8px;
   padding: 8px 9px;
   border: 1px solid #e6f1fa;
@@ -960,11 +975,15 @@ button {
   line-height: 1.2;
 }
 
+.electron-shell-key li.is-selected {
+  border-color: #9dc1eb;
+  background: #eaf3ff;
+}
+
 .electron-shell-key strong {
   color: #344c63;
   font-size: 14px;
   font-weight: 600;
-  white-space: nowrap;
 }
 
 .electron-shell-help {
@@ -972,6 +991,15 @@ button {
   color: #718094;
   font-size: 14px;
   line-height: 1.45;
+}
+
+.electron-shell-selection {
+  min-height: 1.4em;
+  margin: 9px 0 0;
+  color: #2f69ad;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .research-panel {
