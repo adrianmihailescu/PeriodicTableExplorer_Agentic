@@ -121,10 +121,10 @@ function MarketPriceChart({ series }: MarketPriceChartProps) {
   const highlightedPoint = highlightedIndex === null ? null : series.points[highlightedIndex] ?? null;
   const highlightedPosition = highlightedPoint ? coordinateFor(highlightedIndex ?? 0, highlightedPoint.value) : null;
   const tooltipX = highlightedPosition
-    ? Math.max(left, Math.min(right - 150, highlightedPosition.x > (left + right) / 2 ? highlightedPosition.x - 162 : highlightedPosition.x + 12))
+    ? Math.max(left, Math.min(right - 168, highlightedPosition.x > (left + right) / 2 ? highlightedPosition.x - 180 : highlightedPosition.x + 12))
     : 0;
   const tooltipY = highlightedPosition
-    ? highlightedPosition.y - 54 < top ? Math.min(bottom - 46, highlightedPosition.y + 10) : highlightedPosition.y - 54
+    ? highlightedPosition.y - 62 < top ? Math.min(bottom - 54, highlightedPosition.y + 10) : highlightedPosition.y - 62
     : 0;
 
   function moveHighlight(event: ReactKeyboardEvent<SVGSVGElement>) {
@@ -184,9 +184,9 @@ function MarketPriceChart({ series }: MarketPriceChartProps) {
             <line className="market-chart-crosshair" x1={highlightedPosition.x} x2={highlightedPosition.x} y1={top} y2={bottom} />
             <circle className="market-chart-point" cx={highlightedPosition.x} cy={highlightedPosition.y} r="5" />
             <g className="market-chart-tooltip" transform={`translate(${tooltipX} ${tooltipY})`}>
-              <rect width="150" height="46" rx="6" />
-              <text className="market-chart-tooltip-value" x="9" y="19">{formatPrice(highlightedPoint.value)}</text>
-              <text className="market-chart-tooltip-date" x="9" y="36">{formatMonth(highlightedPoint.date)}</text>
+              <rect width="168" height="54" rx="6" />
+              <text className="market-chart-tooltip-value" x="10" y="23">{formatPrice(highlightedPoint.value)}</text>
+              <text className="market-chart-tooltip-date" x="10" y="45">{formatMonth(highlightedPoint.date)}</text>
             </g>
           </g>
         )}

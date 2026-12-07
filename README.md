@@ -1,8 +1,8 @@
-# Periodic Table Explorer
+# ChemLab Explorer
 
-An interactive periodic table built with React, Vite, TypeScript, and Express. Select an element to see its properties, search by name or symbol, and filter by element family.
+An educational chemistry workspace built with React, Vite, TypeScript, and Express. ChemLab Explorer extends the existing interactive periodic table with a workspace dashboard and a searchable starter catalogue of substances.
 
-Gathers also some historical price informations from the World Bank Commodities series.
+The periodic table remains a live-data feature: select an element to see its properties, search by name or symbol, filter by family, and view available historical commodity-price data. The substances catalogue retrieves compound names, formulas, IUPAC names, and InChIKeys from PubChem, with direct source links. Molecules, reactions, experiments, learning, and assistant sections are planned, not implemented.
 
 ![alt text](images/image.png)
 ![alt text](images/image-3.png)
@@ -41,9 +41,12 @@ npm run start       # Start the compiled backend
 
 ## Project structure
 
-- `frontend/` — typed React UI in TSX, search, family filters, and element details dialog.
+- `frontend/` — typed React UI in TSX, workspace navigation, dashboard, PubChem-backed substance explorer, and periodic-table explorer.
 - `backend/` — typed REST API, live public element data, and deterministic agent services.
-- `backend/agents/` and `.github/agents/` — role and workflow instructions for the chemistry agents and coding assistants.
+- `.github/agents/` — role specifications for coding and chemistry-focused agents.
+- `docs/` — project architecture, source notes, data contracts, safety guidance, and roadmap.
+
+See [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) for product scope and [docs/ROADMAP.md](docs/ROADMAP.md) for planned areas.
 
 ### Element data sources
 
@@ -76,6 +79,7 @@ The element dialog's **Market evolution** tab uses the World Bank's [Commodity P
 - `GET /api/elements/:atomicNumber/research` — deterministic research, chemistry, and fact-check summary.
 - `GET /api/elements/:atomicNumber/market?period=1y|5y|all` — World Bank monthly market-price series; defaults to five years and returns `null` when the Pink Sheet has no series for that element.
 - `GET /api/elements/market-coverage` — current element price-series availability from the World Bank workbook.
+- `GET /api/substances` — featured PubChem compound records; accepts optional `q` for name search.
 - `GET /api/health` — service health.
 
 Element measurements and classifications are presented as a learning aid. Isotope-dependent values, especially for synthetic elements, are conventional reference values rather than claims about a single stable isotope.

@@ -38,6 +38,16 @@ export interface ElementResearch {
   source: string;
 }
 
+export interface Substance {
+  cid: number;
+  name: string;
+  formula: string;
+  iupacName: string | null;
+  inchiKey: string | null;
+  sourceName: "PubChem";
+  sourceUrl: string;
+}
+
 export type MarketPeriod = "1y" | "5y" | "all";
 
 export interface MarketPricePoint {
