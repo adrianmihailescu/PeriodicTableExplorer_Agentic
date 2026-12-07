@@ -6,7 +6,7 @@ import LoadingSpinner from "./LoadingSpinner";
 import MarketEvolutionPanel from "./MarketEvolutionPanel";
 import { getElementResearch, getElementSubstances } from "../services/elementApi";
 import type { ElementResearch, ElementTileStyle } from "../types";
-import type { SubstanceSort, SubstanceSearchPage } from "../types/substance";
+import type { Substance, SubstanceSort, SubstanceSearchPage } from "../types/substance";
 import type { ElementModalProps, PropertyProps } from "./types/ElementModal.types";
 
 export default function ElementModal({ element, onClose }: ElementModalProps) {
@@ -14,6 +14,7 @@ export default function ElementModal({ element, onClose }: ElementModalProps) {
   const [researchError, setResearchError] = useState("");
   const [activeTab, setActiveTab] = useState<"details" | "market-evolution" | "related-substances">("details");
   const [substancePageData, setSubstancePageData] = useState<SubstanceSearchPage | null>(null);
+  const [selectedSubstance, setSelectedSubstance] = useState<Substance | null>(null);
   const [substancesError, setSubstancesError] = useState("");
   const [isLoadingSubstances, setIsLoadingSubstances] = useState(false);
   const [substancesRetry, setSubstancesRetry] = useState(0);
@@ -49,6 +50,7 @@ export default function ElementModal({ element, onClose }: ElementModalProps) {
     setActiveTab("details");
     setSubstanceQuery("");
     setSubstanceSort("cid-asc");
+    setSelectedSubstance(null);
     getElementResearch(element.atomicNumber, controller.signal)
       .then(setResearch)
       .catch((error) => {
@@ -220,7 +222,13 @@ export default function ElementModal({ element, onClose }: ElementModalProps) {
                 <option value="formula">Formula</option>
               </select>
             </label>
-            {isLoadingSubstances ? (
+            {selectedSubstance ? (
+              <SelectedSubstanceDetails
+                key={selectedSubstance.cid}
+                substance={selectedSubstance}
+                onBack={() => setSelectedSubstance(null)}
+              />
+            ) : isLoadingSubstances ? (
               <LoadingSpinner label={`Searching PubChem compounds containing ${element.name}...`} />
             ) : substancesError ? (
               <div className="market-error" role="alert">
@@ -232,7 +240,14 @@ export default function ElementModal({ element, onClose }: ElementModalProps) {
                 {substancePageData.items.map((substance) => (
                   <li key={substance.cid} className="element-substance-item">
                     <div>
-                      <strong>{substance.name}</strong>
+                      <button
+                        className="element-substance-name"
+                        type="button"
+                        onClick={() => setSelectedSubstance(substance)}
+                        aria-label={`View ${substance.name} structure and details`}
+                      >
+                        {substance.name}
+                      </button>
                       <span>{substance.formula}</span>
                     </div>
                     <a href={substance.sourceUrl} target="_blank" rel="noreferrer" aria-label={`View ${substance.name} on PubChem`}>
@@ -269,6 +284,145 @@ export default function ElementModal({ element, onClose }: ElementModalProps) {
       </section>
     </div>
   );
+}
+
+function SelectedSubstanceDetails({ substance, onBack }: { substance: Substance; onBack: () => void }) {
+  const [imageUnavailable, setImageUnavailable] = useState(false);
+  const [croppedImageUrl, setCroppedImageUrl] = useState<string | null>(null);
+  const [imageExpanded, setImageExpanded] = useState(false);
+  const imageUrl = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${substance.cid}/PNG?image_size=600x600`;
+
+  return (
+    <section className="selected-substance" aria-label={`${substance.name} details`}>
+      <button className="selected-substance-back" type="button" onClick={onBack}>
+        ← Back to related substances
+      </button>
+      <div className="selected-substance-content">
+        <div className={`selected-substance-image${imageExpanded ? " is-expanded" : ""}`}>
+          {imageUnavailable ? (
+            <p>PubChem does not currently provide a structure image for this compound.</p>
+          ) : (
+            <>
+              <img
+                src={croppedImageUrl ?? imageUrl}
+                alt={`${substance.name} 2D chemical structure`}
+                width="600"
+                height="600"
+                crossOrigin="anonymous"
+                onLoad={(event) => {
+                  if (croppedImageUrl) return;
+                  const darkTheme = event.currentTarget.closest(".chem-app")?.getAttribute("data-theme") === "dark";
+                  const preparedImage = preparePubChemStructureImage(event.currentTarget, darkTheme);
+                  if (preparedImage) setCroppedImageUrl(preparedImage);
+                }}
+                onError={() => setImageUnavailable(true)}
+              />
+              <button
+                className="selected-substance-zoom"
+                type="button"
+                aria-label={imageExpanded ? "Show smaller structure image" : "Enlarge structure image"}
+                aria-pressed={imageExpanded}
+                onClick={() => setImageExpanded((expanded) => !expanded)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+                  <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="m15.5 15.5 5 5M10.5 7v7M7 10.5h7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              </button>
+            </>
+          )}
+        </div>
+        <div className="selected-substance-info">
+          <h3>{substance.name}</h3>
+          <p className="selected-substance-formula">{substance.formula}</p>
+          {substance.iupacName && (
+            <p><strong>IUPAC name:</strong> {substance.iupacName}</p>
+          )}
+          {substance.inchiKey && (
+            <p className="selected-substance-inchi"><strong>InChIKey:</strong> {substance.inchiKey}</p>
+          )}
+          <p className="selected-substance-image-note">2D structure depiction from PubChem; not a photograph.</p>
+          <a href={substance.sourceUrl} target="_blank" rel="noreferrer">
+            Open PubChem record ↗
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function preparePubChemStructureImage(image: HTMLImageElement, darkTheme: boolean): string | null {
+  const sourceCanvas = document.createElement("canvas");
+  sourceCanvas.width = image.naturalWidth;
+  sourceCanvas.height = image.naturalHeight;
+  const sourceContext = sourceCanvas.getContext("2d");
+  if (!sourceContext) return null;
+
+  sourceContext.drawImage(image, 0, 0);
+
+  try {
+    const imageData = sourceContext.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height);
+    const pixels = imageData.data;
+    const background = [pixels[0] ?? 245, pixels[1] ?? 245, pixels[2] ?? 245];
+    let minX = sourceCanvas.width;
+    let minY = sourceCanvas.height;
+    let maxX = -1;
+    let maxY = -1;
+
+    // PubChem centers structures on a pale canvas; remove that canvas and trim its empty margins.
+    for (let y = 0; y < sourceCanvas.height; y += 1) {
+      for (let x = 0; x < sourceCanvas.width; x += 1) {
+        const index = (y * sourceCanvas.width + x) * 4;
+        const red = pixels[index] ?? 0;
+        const green = pixels[index + 1] ?? 0;
+        const blue = pixels[index + 2] ?? 0;
+        const difference = Math.max(
+          Math.abs(red - background[0]),
+          Math.abs(green - background[1]),
+          Math.abs(blue - background[2]),
+        );
+
+        if (difference <= 10) {
+          pixels[index + 3] = 0;
+          continue;
+        }
+        if (difference < 28) {
+          pixels[index + 3] = Math.round((pixels[index + 3] ?? 255) * ((difference - 10) / 18));
+        }
+
+        if (darkTheme && Math.max(red, green, blue) < 160 && Math.max(red, green, blue) - Math.min(red, green, blue) < 28) {
+          pixels[index] = 215;
+          pixels[index + 1] = 226;
+          pixels[index + 2] = 238;
+        }
+
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+      }
+    }
+
+    if (maxX < minX || maxY < minY) return null;
+    sourceContext.putImageData(imageData, 0, 0);
+
+    const padding = Math.round(Math.max(maxX - minX + 1, maxY - minY + 1) * 0.12);
+    const left = Math.max(0, minX - padding);
+    const top = Math.max(0, minY - padding);
+    const right = Math.min(sourceCanvas.width, maxX + padding + 1);
+    const bottom = Math.min(sourceCanvas.height, maxY + padding + 1);
+    const croppedCanvas = document.createElement("canvas");
+    croppedCanvas.width = right - left;
+    croppedCanvas.height = bottom - top;
+    const croppedContext = croppedCanvas.getContext("2d");
+    if (!croppedContext) return null;
+
+    croppedContext.putImageData(sourceContext.getImageData(left, top, croppedCanvas.width, croppedCanvas.height), 0, 0);
+    return croppedCanvas.toDataURL("image/png");
+  } catch (error) {
+    console.warn("Could not crop the PubChem structure image; displaying the original image.", error);
+    return null;
+  }
 }
 
 function Property({ label, value }: PropertyProps) {

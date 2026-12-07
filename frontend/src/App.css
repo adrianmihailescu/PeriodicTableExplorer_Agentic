@@ -607,6 +607,24 @@ button {
   gap: 4px;
 }
 
+.element-substance-name {
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #354e6d;
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.element-substance-name:hover {
+  color: #2868b0;
+  text-decoration: underline;
+}
+
 .element-substance-item strong {
   overflow-wrap: anywhere;
   color: #354e6d;
@@ -629,7 +647,7 @@ button {
   text-decoration: underline;
 }
 
-.element-substances > .market-source-link {
+.element-substances>.market-source-link {
   display: inline-block;
   margin: 3px 0 12px;
 }
@@ -639,6 +657,138 @@ button {
   color: #8795a7;
   font-size: 12px;
   line-height: 1.5;
+}
+
+.selected-substance {
+  margin: 4px 0 14px;
+}
+
+.selected-substance-back {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #397bd0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+}
+
+.selected-substance-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid #e6edf5;
+  border-radius: 9px;
+  background: #fbfdff;
+}
+
+.selected-substance-image {
+  position: relative;
+  display: grid;
+  min-height: 220px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #e6edf5;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.selected-substance-image img {
+  display: block;
+  width: min(100%, 240px);
+  height: auto;
+  max-height: min(50vh, 220px);
+  object-fit: contain;
+  transition: width .18s ease, max-height .18s ease;
+}
+
+.selected-substance-image.is-expanded {
+  min-height: 360px;
+}
+
+.selected-substance-image.is-expanded img {
+  width: min(100%, 480px);
+  max-height: min(65vh, 440px);
+}
+
+.selected-substance-zoom {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #d5e0eb;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .94);
+  color: #355371;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s, background .15s, color .15s;
+}
+
+.selected-substance-image:hover .selected-substance-zoom,
+.selected-substance-zoom:focus-visible,
+.selected-substance-image.is-expanded .selected-substance-zoom {
+  opacity: 1;
+}
+
+.selected-substance-zoom:hover {
+  background: white;
+  color: #1d5e9f;
+}
+
+.selected-substance-image p {
+  margin: 12px;
+  color: #718198;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.selected-substance-info {
+  min-width: 0;
+  align-self: center;
+}
+
+.selected-substance-info h3 {
+  margin: 0 0 5px;
+  color: #354e6d;
+  font-size: 18px;
+}
+
+.selected-substance-info p {
+  margin: 8px 0;
+  color: #647a95;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.selected-substance-info .selected-substance-formula {
+  color: #397bd0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.selected-substance-info .selected-substance-image-note {
+  color: #8795a7;
+  font-size: 12px;
+}
+
+.selected-substance-info a {
+  display: inline-block;
+  margin-top: 4px;
+  color: #397bd0;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.selected-substance-info a:hover {
+  text-decoration: underline;
 }
 
 .page-footer {
@@ -2174,5 +2324,386 @@ body {
   .catalog-spinner {
     transition: none;
     animation-duration: 1.8s;
+  }
+}
+
+.chem-app[data-theme="dark"] {
+  min-height: 100vh;
+  background: #0e1722;
+  color: #d7e2ee;
+  color-scheme: dark;
+}
+
+.chem-app[data-theme="dark"] :where(h1, h2, h3, p, label, span, strong, small, dt, dd, button, input, select) {
+  color: #d7e2ee;
+}
+
+.chem-app[data-theme="dark"] a {
+  color: #83b9f4;
+}
+
+.chem-app[data-theme="dark"] .sidebar {
+  border-color: #26384b;
+  background: #121e2b;
+  color: #a9bad0;
+}
+
+.chem-app[data-theme="dark"] .sidebar-brand,
+.chem-app[data-theme="dark"] .sidebar-brand strong,
+.chem-app[data-theme="dark"] .breadcrumb strong {
+  color: #e2ebf5;
+}
+
+.chem-app[data-theme="dark"] .sidebar-brand-mark,
+.chem-app[data-theme="dark"] .nav-item.is-active {
+  border-color: #2f4d6e;
+  background: #1b3045;
+  color: #9dc9fb;
+}
+
+.chem-app[data-theme="dark"] .nav-item {
+  color: #a9bad0;
+}
+
+.chem-app[data-theme="dark"] .nav-item:hover {
+  background: #1b2b3d;
+  color: #d7e2ee;
+}
+
+.chem-app[data-theme="dark"] .sidebar-footer,
+.chem-app[data-theme="dark"] .workspace-header {
+  border-color: #26384b;
+}
+
+.chem-app[data-theme="dark"] .workspace-header {
+  background: rgba(17, 28, 41, .94);
+}
+
+.chem-app[data-theme="dark"] .header-note,
+.chem-app[data-theme="dark"] .breadcrumb,
+.chem-app[data-theme="dark"] .sidebar-label,
+.chem-app[data-theme="dark"] .sidebar-footer {
+  color: #9aacc1;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border: 1px solid #dce5ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #526b85;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background .15s, border-color .15s, color .15s;
+}
+
+.theme-toggle:hover {
+  border-color: #a9c5e3;
+  background: #f3f8fd;
+}
+
+.theme-toggle>span:first-child {
+  color: #397bd0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.chem-app[data-theme="dark"] .theme-toggle {
+  border-color: #354a61;
+  background: #1a2a3b;
+  color: #d5e2ef;
+}
+
+.chem-app[data-theme="dark"] .theme-toggle:hover {
+  border-color: #5c7da1;
+  background: #22364b;
+}
+
+.chem-app[data-theme="dark"] .page-content,
+.chem-app[data-theme="dark"] .page-content :where(h1, h2, h3, p, span, strong, small, label, dt, dd) {
+  color: #d7e2ee;
+}
+
+.chem-app[data-theme="dark"] .page-content :where(.section-kicker, .dashboard-welcome p, .page-heading p, .stat-card div span, .stat-card small, .launch-card-copy small, .dashboard-notice p, .catalog-count, .substance-category, .substance-summary, .safety-note, .substance-properties dt, .substance-provenance, .catalog-disclaimer, .catalog-empty) {
+  color: #a4b4c7;
+}
+
+.chem-app[data-theme="dark"] .dashboard-welcome {
+  border-color: #2b443f;
+  background:
+    radial-gradient(ellipse at 85% 50%, rgba(35, 185, 128, .1), transparent 31%),
+    linear-gradient(115deg, #172b2a, #17232c 70%);
+}
+
+.chem-app[data-theme="dark"] .dashboard-welcome h1,
+.chem-app[data-theme="dark"] .stat-card strong,
+.chem-app[data-theme="dark"] .dashboard-section-heading h2,
+.chem-app[data-theme="dark"] .page-heading h1,
+.chem-app[data-theme="dark"] .launch-card-copy strong,
+.chem-app[data-theme="dark"] .catalog-empty strong {
+  color: #e0eaf4;
+}
+
+.chem-app[data-theme="dark"] .stat-card,
+.chem-app[data-theme="dark"] .launch-card,
+.chem-app[data-theme="dark"] .substance-card,
+.chem-app[data-theme="dark"] .explorer-card {
+  border-color: #293a4c;
+  background: #172432;
+}
+
+.chem-app[data-theme="dark"] .launch-card-primary {
+  background: linear-gradient(115deg, #1a302c, #172432);
+}
+
+.chem-app[data-theme="dark"] .dashboard-notice,
+.chem-app[data-theme="dark"] .catalog-count,
+.chem-app[data-theme="dark"] .catalog-search,
+.chem-app[data-theme="dark"] .catalog-search input,
+.chem-app[data-theme="dark"] .category-select-label select,
+.chem-app[data-theme="dark"] .element-substances-search,
+.chem-app[data-theme="dark"] .element-substances-search input,
+.chem-app[data-theme="dark"] .element-substances-sort select,
+.chem-app[data-theme="dark"] .market-period select,
+.chem-app[data-theme="dark"] .property,
+.chem-app[data-theme="dark"] .electron-shell-panel,
+.chem-app[data-theme="dark"] .electron-shell-key li,
+.chem-app[data-theme="dark"] .market-unavailable,
+.chem-app[data-theme="dark"] .element-substance-item,
+.chem-app[data-theme="dark"] .modal-close {
+  border-color: #2b3e52;
+  background-color: #172432;
+}
+
+.chem-app[data-theme="dark"] .dashboard-notice {
+  background: #16242a;
+}
+
+.chem-app[data-theme="dark"] .catalog-search input,
+.chem-app[data-theme="dark"] .element-substances-search input,
+.chem-app[data-theme="dark"] .category-select-label select,
+.chem-app[data-theme="dark"] .market-period select,
+.chem-app[data-theme="dark"] .element-substances-sort select {
+  color: #d7e2ee;
+}
+
+.chem-app[data-theme="dark"] :where(input, select)::placeholder {
+  color: #8193a8;
+}
+
+.chem-app[data-theme="dark"] .substance-card h2,
+.chem-app[data-theme="dark"] .substance-properties dd,
+.chem-app[data-theme="dark"] .element-substance-item strong,
+.chem-app[data-theme="dark"] .property strong,
+.chem-app[data-theme="dark"] .market-unavailable .market-na,
+.chem-app[data-theme="dark"] .market-latest strong {
+  color: #d7e2ee;
+}
+
+.chem-app[data-theme="dark"] .substance-provenance,
+.chem-app[data-theme="dark"] .safety-note {
+  border-color: #2b3e52;
+}
+
+.chem-app[data-theme="dark"] .modal-backdrop {
+  background: rgba(3, 8, 14, .72);
+}
+
+.chem-app[data-theme="dark"] .element-modal {
+  border-color: #2b3e52;
+  background: #142130;
+  color: #d7e2ee;
+}
+
+.chem-app[data-theme="dark"] .element-modal :where(h2, h3, p, span, strong, label, button, select) {
+  color: #d7e2ee;
+}
+
+.chem-app[data-theme="dark"] .element-modal :where(.modal-subtitle, .element-summary, .property span, .modal-subtitle, .market-toolbar p, .market-period, .market-latest, .market-chart-caption, .market-chart-axis, .electron-shell-help, .insight-copy p, .muted-copy, .element-substances-intro, .element-substances-sort, .modal-footer) {
+  color: #a8b8cb;
+}
+
+.chem-app[data-theme="dark"] .selected-substance-content {
+  border-color: #2b3e52;
+  background: #172432;
+}
+
+.chem-app[data-theme="dark"] .selected-substance-image {
+  border-color: #2b3e52;
+  background: #172432;
+}
+
+.chem-app[data-theme="dark"] .selected-substance-zoom {
+  border-color: #49627c;
+  background: rgba(29, 47, 65, .95);
+  color: #d7e2ee;
+}
+
+.chem-app[data-theme="dark"] .selected-substance-zoom:hover {
+  background: #2b435a;
+  color: #fff;
+}
+
+.chem-app[data-theme="dark"] .selected-substance-info h3 {
+  color: #e0eaf4;
+}
+
+.chem-app[data-theme="dark"] .selected-substance-info .selected-substance-formula {
+  color: #91c2f6;
+}
+
+.chem-app[data-theme="dark"] .selected-substance-info :where(p, .selected-substance-image-note),
+.chem-app[data-theme="dark"] .selected-substance-image p {
+  color: #a8b8cb;
+}
+
+.chem-app[data-theme="dark"] .modal-tabs {
+  border-color: #2b3e52;
+}
+
+.chem-app[data-theme="dark"] .modal-tab {
+  color: #a8b8cb;
+}
+
+.chem-app[data-theme="dark"] .modal-tab[aria-selected="true"] {
+  color: #91c2f6;
+}
+
+.chem-app[data-theme="dark"] .research-panel {
+  background: #1a2a3b;
+}
+
+.chem-app[data-theme="dark"] .electron-shell-panel {
+  background: linear-gradient(145deg, #172432, #1c2b3a);
+}
+
+.chem-app[data-theme="dark"] .electron-orbit {
+  stroke: #53677d;
+}
+
+.chem-app[data-theme="dark"] .shell-electron {
+  stroke: #172432;
+}
+
+.chem-app[data-theme="dark"] .shell-nucleus-label {
+  fill: #24384b;
+}
+
+.chem-app[data-theme="dark"] .electron-shell-key li.is-selected {
+  border-color: #4a6d91;
+  background: #21364b;
+}
+
+.chem-app[data-theme="dark"] .market-chart-grid {
+  stroke: #2b3e52;
+}
+
+.chem-app[data-theme="dark"] .market-chart-tooltip rect {
+  fill: #1b2b3b;
+  stroke: #425a73;
+}
+
+.chem-app[data-theme="dark"] .market-chart-tooltip-value,
+.chem-app[data-theme="dark"] .market-chart-tooltip-date {
+  fill: #d7e2ee;
+}
+
+.chem-app[data-theme="dark"] .market-error,
+.chem-app[data-theme="dark"] .catalog-error,
+.chem-app[data-theme="dark"] .error-state {
+  border-color: #59383c;
+  background: #2b1d24;
+  color: #f2aaaa;
+}
+
+.chem-app[data-theme="dark"] .market-error button,
+.chem-app[data-theme="dark"] .catalog-error button {
+  border-color: #65464a;
+  background: #38252d;
+  color: #f1b6b2;
+}
+
+.chem-app[data-theme="dark"] .element-tile,
+.chem-app[data-theme="dark"] .modal-element-icon {
+  border-color: color-mix(in srgb, var(--tile-color) 45%, #42566b);
+  background: color-mix(in srgb, var(--tile-color) 27%, #142130);
+}
+
+.chem-app[data-theme="dark"] .element-tile.has-market-data {
+  border-color: #4fc29c;
+  box-shadow: inset 0 0 0 1px rgba(79, 194, 156, .35);
+}
+
+.chem-app[data-theme="dark"] .element-tile .tile-number,
+.chem-app[data-theme="dark"] .modal-element-icon .tile-number,
+.chem-app[data-theme="dark"] .element-tile .tile-name {
+  color: #b8c8d9;
+}
+
+.chem-app[data-theme="dark"] .element-tile .tile-symbol,
+.chem-app[data-theme="dark"] .modal-element-icon .tile-symbol {
+  color: #f0f5fb;
+}
+
+.chem-app[data-theme="dark"] .periodic-page .hero h1 {
+  color: #e0eaf4;
+}
+
+.chem-app[data-theme="dark"] .periodic-page .hero h1 span {
+  color: #63d3a9;
+}
+
+.chem-app[data-theme="dark"] .periodic-page .hero-stat {
+  border-color: #2b3e52;
+}
+
+.chem-app[data-theme="dark"] .periodic-page .search-wrap input {
+  border-color: #2b3e52;
+  background: #172432;
+  color: #d7e2ee;
+}
+
+.chem-app[data-theme="dark"] .periodic-page .search-wrap input::placeholder,
+.chem-app[data-theme="dark"] .periodic-page .result-count {
+  color: #91a4ba;
+}
+
+.chem-app[data-theme="dark"] .periodic-page .search-icon {
+  stroke: #91a4ba;
+}
+
+@media (max-width: 640px) {
+  .header-actions {
+    gap: 8px;
+  }
+
+  .header-note {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .selected-substance-image {
+    min-height: 180px;
+  }
+
+  .selected-substance-image.is-expanded {
+    min-height: 280px;
+  }
+}
+
+@media (hover: none) {
+  .selected-substance-zoom {
+    opacity: 1;
   }
 }

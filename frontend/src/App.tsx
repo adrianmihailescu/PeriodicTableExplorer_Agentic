@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Dashboard from "./features/dashboard/Dashboard";
 import PeriodicTableExplorer from "./features/periodic-table/PeriodicTableExplorer";
 import SubstanceExplorer from "./features/substances/SubstanceExplorer";
 
 type SectionId = "overview" | "periodic-table" | "substances";
+type Theme = "light" | "dark";
+const THEME_STORAGE_KEY = "chemlab-theme";
 
 const navigation: { id: SectionId; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "⌂" },
@@ -13,11 +15,17 @@ const navigation: { id: SectionId; label: string; icon: string }[] = [
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<SectionId>("overview");
+  const [theme, setTheme] = useState<Theme>(() =>
+    window.localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light");
 
   const pageTitle = navigation.find(({ id }) => id === activeSection)?.label ?? "Overview";
 
+  useEffect(() => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [theme]);
+
   return (
-    <div className="chem-app">
+    <div className="chem-app" data-theme={theme}>
       <aside className="sidebar">
         <a className="sidebar-brand" href="#overview" onClick={() => setActiveSection("overview")}>
           <span className="sidebar-brand-mark" aria-hidden="true">⌬</span>
@@ -47,7 +55,19 @@ export default function App() {
       <main className="main-panel">
         <header className="workspace-header">
           <div className="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{pageTitle}</strong></div>
-          <span className="header-note"><span className="header-status" /> Educational reference</span>
+          <div className="header-actions">
+            <span className="header-note"><span className="header-status" /> Educational reference</span>
+            <button
+              className="theme-toggle"
+              type="button"
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              aria-pressed={theme === "dark"}
+              onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+            >
+              <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
+              <span>Dark mode</span>
+            </button>
+          </div>
         </header>
         {activeSection === "overview" && (
           <Dashboard onNavigate={setActiveSection} elementCount={118} />
