@@ -519,6 +519,128 @@ button {
   }
 }
 
+.element-substances {
+  padding-top: 15px;
+}
+
+.element-substances-intro {
+  margin: 0 0 12px;
+  color: #647a95;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.element-substances-search {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  padding: 0 11px;
+  border: 1px solid #dce5ef;
+  border-radius: 8px;
+  background: #fbfdff;
+  color: #8193a8;
+}
+
+.element-substances-search:focus-within {
+  border-color: #80aee4;
+  box-shadow: 0 0 0 3px rgba(84, 146, 218, .12);
+}
+
+.element-substances-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #354e6d;
+  font-size: 14px;
+}
+
+.element-substances-search input::placeholder {
+  color: #94a3b5;
+}
+
+.element-substances-sort {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  margin: 0 0 12px;
+  color: #718198;
+  font-size: 13px;
+}
+
+.element-substances-sort select {
+  max-width: 100%;
+  padding: 7px 9px;
+  border: 1px solid #dce5ef;
+  border-radius: 6px;
+  background: white;
+  color: #354e6d;
+  font: inherit;
+}
+
+.element-substances-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.element-substance-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid #e6edf5;
+  border-radius: 8px;
+  background: #fbfdff;
+}
+
+.element-substance-item div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.element-substance-item strong {
+  overflow-wrap: anywhere;
+  color: #354e6d;
+  font-size: 15px;
+}
+
+.element-substance-item span {
+  color: #718198;
+  font-size: 14px;
+}
+
+.element-substance-item a {
+  flex: 0 0 auto;
+  color: #397bd0;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.element-substance-item a:hover {
+  text-decoration: underline;
+}
+
+.element-substances > .market-source-link {
+  display: inline-block;
+  margin: 3px 0 12px;
+}
+
+.element-substances-limit {
+  margin: 10px 0;
+  color: #8795a7;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .page-footer {
   display: flex;
   justify-content: space-between;

@@ -1,8 +1,9 @@
-import type { Substance } from "../types.js";
+import type { Substance, SubstanceSearchPage, SubstanceSort } from "../types.js";
 
 const PUBCHEM_BASE_URL = "https://pubchem.ncbi.nlm.nih.gov/rest";
 const PUBCHEM_COMPOUND_URL = `${PUBCHEM_BASE_URL}/pug/compound`;
 const PUBCHEM_AUTOCOMPLETE_URL = `${PUBCHEM_BASE_URL}/autocomplete/compound`;
+const SUBSTANCE_RESULT_LIMIT = 12;
 const FEATURED_CIDS = [962, 5234, 280, 516892, 5988, 977];
 const RESULT_LIMIT = 5;
 
@@ -59,6 +60,17 @@ export function normalizePubChemSubstances(data: unknown): Substance[] {
   });
 }
 
+export function parsePubChemCids(data: unknown): number[] {
+  if (!isRecord(data) || !isRecord(data.IdentifierList) || !Array.isArray(data.IdentifierList.CID)) {
+    throw new Error("PubChem returned an invalid compound-identifier response.");
+  }
+  const cids = data.IdentifierList.CID;
+  if (!cids.every((cid) => typeof cid === "number" && Number.isInteger(cid) && cid > 0)) {
+    throw new Error("PubChem returned invalid compound identifiers.");
+  }
+  return [...new Set(cids)];
+}
+
 async function fetchJson(url: string): Promise<unknown> {
   const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
   if (!response.ok) {
@@ -71,6 +83,54 @@ async function fetchProperties(identifierType: "cid" | "name", identifiers: stri
   const identifiersPath = identifiers.map(encodeURIComponent).join(",");
   const url = `${PUBCHEM_COMPOUND_URL}/${identifierType}/${identifiersPath}/property/Title,MolecularFormula,IUPACName,InChIKey/JSON`;
   return normalizePubChemSubstances(await fetchJson(url));
+}
+
+function formulaContainsElement(formula: string, symbol: string): boolean {
+  const elements = formula.match(/[A-Z][a-z]?/g);
+  return elements?.some((element) => element === symbol) ?? false;
+}
+
+function sortSubstances(items: Substance[], sort: SubstanceSort): Substance[] {
+  return [...items].sort((left, right) => {
+    if (sort === "name") return left.name.localeCompare(right.name);
+    if (sort === "formula") return left.formula.localeCompare(right.formula) || left.name.localeCompare(right.name);
+    return sort === "cid-desc" ? right.cid - left.cid : left.cid - right.cid;
+  });
+}
+
+export async function listSubstancesContainingElement(
+  symbol: string,
+  sort: SubstanceSort,
+  search = "",
+): Promise<SubstanceSearchPage> {
+  const normalizedSearch = search.trim();
+  const substances = await cached(`element:${symbol}:${normalizedSearch.toLocaleLowerCase()}`, async () => {
+    if (normalizedSearch) {
+      return (await listSubstances(normalizedSearch))
+        .filter((substance) => formulaContainsElement(substance.formula, symbol));
+    }
+
+    const smilesFragment = encodeURIComponent(`[${symbol}]`);
+    const cidsUrl = `${PUBCHEM_COMPOUND_URL}/fastsubstructure/smiles/${smilesFragment}/cids/JSON?MaxRecords=${SUBSTANCE_RESULT_LIMIT}`;
+    let cids: number[];
+    try {
+      cids = parsePubChemCids(await fetchJson(cidsUrl));
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("status 404")) {
+        return [];
+      }
+      throw error;
+    }
+    return cids.length ? fetchProperties("cid", cids.map(String)) : [];
+  });
+  const items = sortSubstances(substances.slice(0, SUBSTANCE_RESULT_LIMIT), sort);
+
+  return {
+    items,
+    total: items.length,
+    sort,
+    truncated: !normalizedSearch && items.length === SUBSTANCE_RESULT_LIMIT,
+  };
 }
 
 function parseAutocompleteTerms(data: unknown): string[] {
@@ -138,6 +198,11 @@ export function listSubstances(search = ""): Promise<Substance[]> {
 
   const normalizedQuery = query.toLocaleLowerCase();
   return cached(`search:${normalizedQuery}`, async () => {
+    const exactResults = await fetchSubstanceByName(query);
+    if (exactResults.length) {
+      return exactResults.slice(0, RESULT_LIMIT);
+    }
+
     const autocompleteUrl = `${PUBCHEM_AUTOCOMPLETE_URL}/${encodeURIComponent(query)}/json?limit=${RESULT_LIMIT}`;
     const terms = parseAutocompleteTerms(await fetchJson(autocompleteUrl));
     const results: Substance[] = [];
@@ -147,11 +212,9 @@ export function listSubstances(search = ""): Promise<Substance[]> {
         await new Promise((resolve) => setTimeout(resolve, 250));
       }
       results.push(...await fetchSubstanceByName(term));
-      if (results.length >= RESULT_LIMIT) {
-        break;
-      }
     }
 
-    return results.slice(0, RESULT_LIMIT);
+    return [...new Map(results.map((substance) => [substance.cid, substance])).values()]
+      .slice(0, RESULT_LIMIT);
   });
 }

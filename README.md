@@ -77,6 +77,7 @@ The element dialog's **Market evolution** tab uses the World Bank's [Commodity P
 - `GET /api/elements` — list elements; accepts `q` and `category` query parameters.
 - `GET /api/elements/:atomicNumber` — element facts.
 - `GET /api/elements/:atomicNumber/research` — deterministic research, chemistry, and fact-check summary.
+- `GET /api/elements/:atomicNumber/substances?sort=cid-asc&q=water` — up to 12 PubChem compounds containing the selected element; supports `cid-asc`, `cid-desc`, `name`, and `formula` sorting. Name searches check the exact query and PubChem autocomplete suggestions.
 - `GET /api/elements/:atomicNumber/market?period=1y|5y|all` — World Bank monthly market-price series; defaults to five years and returns `null` when the Pink Sheet has no series for that element.
 - `GET /api/elements/market-coverage` — current element price-series availability from the World Bank workbook.
 - `GET /api/substances` — featured PubChem compound records; accepts optional `q` for name search.

@@ -4,14 +4,21 @@ import { CATEGORY_COLORS, CATEGORY_LABELS } from "../data/periodicTable";
 import ElectronShellDiagram from "./ElectronShellDiagram";
 import LoadingSpinner from "./LoadingSpinner";
 import MarketEvolutionPanel from "./MarketEvolutionPanel";
-import { getElementResearch } from "../services/elementApi";
+import { getElementResearch, getElementSubstances } from "../services/elementApi";
 import type { ElementResearch, ElementTileStyle } from "../types";
+import type { SubstanceSort, SubstanceSearchPage } from "../types/substance";
 import type { ElementModalProps, PropertyProps } from "./types/ElementModal.types";
 
 export default function ElementModal({ element, onClose }: ElementModalProps) {
   const [research, setResearch] = useState<ElementResearch | null>(null);
   const [researchError, setResearchError] = useState("");
-  const [activeTab, setActiveTab] = useState<"details" | "market-evolution">("details");
+  const [activeTab, setActiveTab] = useState<"details" | "market-evolution" | "related-substances">("details");
+  const [substancePageData, setSubstancePageData] = useState<SubstanceSearchPage | null>(null);
+  const [substancesError, setSubstancesError] = useState("");
+  const [isLoadingSubstances, setIsLoadingSubstances] = useState(false);
+  const [substancesRetry, setSubstancesRetry] = useState(0);
+  const [substanceQuery, setSubstanceQuery] = useState("");
+  const [substanceSort, setSubstanceSort] = useState<SubstanceSort>("cid-asc");
 
   function handleTabKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
     const tabs = Array.from(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
@@ -29,7 +36,8 @@ export default function ElementModal({ element, onClose }: ElementModalProps) {
     if (nextIndex !== currentIndex) {
       event.preventDefault();
       tabs[nextIndex].focus();
-      setActiveTab(tabs[nextIndex].id === "details-tab" ? "details" : "market-evolution");
+      const tabId = tabs[nextIndex].id;
+      setActiveTab(tabId === "details-tab" ? "details" : tabId === "related-substances-tab" ? "related-substances" : "market-evolution");
     }
   }
 
@@ -39,6 +47,8 @@ export default function ElementModal({ element, onClose }: ElementModalProps) {
     setResearch(null);
     setResearchError("");
     setActiveTab("details");
+    setSubstanceQuery("");
+    setSubstanceSort("cid-asc");
     getElementResearch(element.atomicNumber, controller.signal)
       .then(setResearch)
       .catch((error) => {
@@ -48,6 +58,35 @@ export default function ElementModal({ element, onClose }: ElementModalProps) {
       });
     return () => controller.abort();
   }, [element]);
+
+  useEffect(() => {
+    if (!element || activeTab !== "related-substances") return undefined;
+    const controller = new AbortController();
+    setSubstancePageData(null);
+    setSubstancesError("");
+    setIsLoadingSubstances(true);
+    const timeoutId = window.setTimeout(() => {
+      getElementSubstances(element.atomicNumber, {
+        sort: substanceSort,
+        query: substanceQuery,
+      }, controller.signal)
+        .then(setSubstancePageData)
+        .catch((error: unknown) => {
+          if (!controller.signal.aborted) {
+            setSubstancesError(error instanceof Error ? error.message : "Could not load related compounds.");
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setIsLoadingSubstances(false);
+          }
+        });
+    }, substanceQuery.trim() ? 350 : 0);
+    return () => {
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [activeTab, element, substanceQuery, substancesRetry, substanceSort]);
 
   useEffect(() => {
     if (!element) return undefined;
@@ -64,7 +103,6 @@ export default function ElementModal({ element, onClose }: ElementModalProps) {
   const periodicTableUrl = `https://api.periodictableofelements.org/elements/${element.atomicNumber}/`;
   const pubChemUrl = `https://pubchem.ncbi.nlm.nih.gov/#query=${encodedName}`;
   const nistUrl = `https://webbook.nist.gov/cgi/cbook.cgi?Name=${encodedName}`;
-
   return (
     <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section
@@ -110,6 +148,18 @@ export default function ElementModal({ element, onClose }: ElementModalProps) {
           >
             Market evolution
           </button>
+          <button
+            id="related-substances-tab"
+            className="modal-tab"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "related-substances"}
+            aria-controls="related-substances-panel"
+            onClick={() => setActiveTab("related-substances")}
+            onKeyDown={handleTabKeyDown}
+          >
+            Related substances
+          </button>
         </div>
         <div id="details-panel" className="modal-tab-panel" role="tabpanel" aria-labelledby="details-tab" hidden={activeTab !== "details"}>
           <p className="element-summary">{element.summary}</p>
@@ -142,6 +192,71 @@ export default function ElementModal({ element, onClose }: ElementModalProps) {
             elementName={element.name}
             active={activeTab === "market-evolution"}
           />
+        </div>
+        <div id="related-substances-panel" className="modal-tab-panel" role="tabpanel" aria-labelledby="related-substances-tab" hidden={activeTab !== "related-substances"}>
+          <section className="element-substances" aria-label={`PubChem compounds containing ${element.name}`} aria-busy={isLoadingSubstances}>
+            <p className="element-substances-intro">
+              Showing up to 12 PubChem compounds containing {element.name}. Search by name to find a compound such as water; compounds shown are not predictions of reaction products.
+            </p>
+            <label className="element-substances-search">
+              <span aria-hidden="true">⌕</span>
+              <span className="visually-hidden">Search PubChem compounds by name</span>
+              <input
+                type="search"
+                value={substanceQuery}
+                onChange={(event) => setSubstanceQuery(event.target.value)}
+                placeholder="Search PubChem by compound name"
+              />
+            </label>
+            <label className="element-substances-sort">
+              <span>Sort results by</span>
+              <select
+                value={substanceSort}
+                onChange={(event) => setSubstanceSort(event.target.value as SubstanceSort)}
+              >
+                <option value="cid-asc">PubChem CID (ascending)</option>
+                <option value="cid-desc">PubChem CID (descending)</option>
+                <option value="name">Name</option>
+                <option value="formula">Formula</option>
+              </select>
+            </label>
+            {isLoadingSubstances ? (
+              <LoadingSpinner label={`Searching PubChem compounds containing ${element.name}...`} />
+            ) : substancesError ? (
+              <div className="market-error" role="alert">
+                <p>{substancesError}</p>
+                <button type="button" onClick={() => setSubstancesRetry((retry) => retry + 1)}>Retry</button>
+              </div>
+            ) : substancePageData?.items.length ? (
+              <ul className="element-substances-list">
+                {substancePageData.items.map((substance) => (
+                  <li key={substance.cid} className="element-substance-item">
+                    <div>
+                      <strong>{substance.name}</strong>
+                      <span>{substance.formula}</span>
+                    </div>
+                    <a href={substance.sourceUrl} target="_blank" rel="noreferrer" aria-label={`View ${substance.name} on PubChem`}>
+                      PubChem ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted-copy">
+                {substanceQuery
+                  ? `No PubChem matches for "${substanceQuery}" containing ${element.name}.`
+                  : `PubChem returned no compound matches for ${element.name}.`}
+              </p>
+            )}
+            {substancePageData?.truncated && (
+              <p className="element-substances-limit">
+                This is a short sample from PubChem. Search by compound name to look up other matches.
+              </p>
+            )}
+            <a className="market-source-link" href={pubChemUrl} target="_blank" rel="noreferrer">
+              Search PubChem for {element.name}
+            </a>
+          </section>
         </div>
         <div className="modal-footer">
           <span>Reference data · Values may vary between isotopes</span>

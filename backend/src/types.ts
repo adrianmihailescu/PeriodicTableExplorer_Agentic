@@ -48,6 +48,15 @@ export interface Substance {
   sourceUrl: string;
 }
 
+export type SubstanceSort = "cid-asc" | "cid-desc" | "name" | "formula";
+
+export interface SubstanceSearchPage {
+  items: Substance[];
+  total: number;
+  sort: SubstanceSort;
+  truncated: boolean;
+}
+
 export type MarketPeriod = "1y" | "5y" | "all";
 
 export interface MarketPricePoint {

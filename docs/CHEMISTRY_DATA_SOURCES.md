@@ -16,6 +16,10 @@ Substance search and the featured catalogue retrieve compound records from the [
 
 The featured set is selected by PubChem compound identifier. Name searches use PubChem autocomplete suggestions and resolve those names through the compound-property endpoint. The app caches successful responses in backend memory for 15 minutes; this is a small educational lookup experience, not a bulk chemical inventory. Missing optional fields are displayed as unavailable rather than inferred. PubChem outages are surfaced as errors.
 
+The element detail dialog loads a short list of up to 12 PubChem fast-substructure matches for the selected element symbol. Searching by name uses an exact PubChem match when available; otherwise it falls back to a small set of PubChem autocomplete suggestions. Results are filtered to formulas containing the selected element. This allows a search for “water” under hydrogen to find PubChem CID 962 even when water is not in the initial short list. Sorting applies to the returned short list; it is not a complete or globally sorted inventory. Results link to PubChem.
+
+These matches are not a prediction or evidence that compounds form under any particular conditions.
+
 PubChem compound identity data does not provide supplier-specific hazard classifications or handling advice in this app. Do not treat a PubChem record or this catalogue as a substitute for the supplier's current safety data sheet.
 
 ## Source handling requirements

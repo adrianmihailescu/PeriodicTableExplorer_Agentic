@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { normalizePubChemSubstances } from "./substanceDataSource.js";
+import {
+  normalizePubChemSubstances,
+  parsePubChemCids,
+} from "./substanceDataSource.js";
 
 test("normalizes PubChem compound properties and links each record to its source", () => {
   const substances = normalizePubChemSubstances({
@@ -46,4 +49,12 @@ test("rejects malformed PubChem property responses", () => {
   assert.throws(() => normalizePubChemSubstances({
     PropertyTable: { Properties: [{ CID: 0, Title: "Water", MolecularFormula: "H2O" }] },
   }), /invalid compound identifier/);
+});
+
+test("parses and deduplicates PubChem compound identifiers", () => {
+  assert.deepEqual(
+    parsePubChemCids({ IdentifierList: { CID: [180, 379, 180] } }),
+    [180, 379],
+  );
+  assert.throws(() => parsePubChemCids({ IdentifierList: { CID: ["180"] } }), /invalid compound identifiers/);
 });
