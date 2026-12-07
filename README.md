@@ -14,6 +14,10 @@ Clicking an element offers also the posibility to view historical price informat
 ![alt text](images/image-4.png)
 ![alt text](images/image-5.png)
 
+Related substances tab (Data source: PubChem)
+![alt text](images/image-6.png)
+![alt text](images/image-7.png)
+
 ## Requirements
 
 - Node.js 20.19+ or 22.12+

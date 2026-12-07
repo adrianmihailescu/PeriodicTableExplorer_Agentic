@@ -39,7 +39,8 @@ export default function PeriodicTableExplorer() {
     const controller = new AbortController();
     let requestInProgress = false;
     const refreshMarketCoverage = () => {
-      if (requestInProgress) return;
+      if (requestInProgress)
+        return;
       requestInProgress = true;
       getMarketDataCoverage(controller.signal)
         .then((coverage) => {

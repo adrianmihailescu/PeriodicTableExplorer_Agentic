@@ -91,15 +91,19 @@ export default function ElementModal({ element, onClose }: ElementModalProps) {
   }, [activeTab, element, substanceQuery, substancesRetry, substanceSort]);
 
   useEffect(() => {
-    if (!element) return undefined;
+    if (!element)
+      return undefined;
+
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape")
+        onClose();
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [element, onClose]);
 
-  if (!element) return null;
+  if (!element)
+    return null;
 
   const encodedName = encodeURIComponent(element.name);
   const periodicTableUrl = `https://api.periodictableofelements.org/elements/${element.atomicNumber}/`;
@@ -310,10 +314,12 @@ function SelectedSubstanceDetails({ substance, onBack }: { substance: Substance;
                 height="600"
                 crossOrigin="anonymous"
                 onLoad={(event) => {
-                  if (croppedImageUrl) return;
+                  if (croppedImageUrl)
+                    return;
                   const darkTheme = event.currentTarget.closest(".chem-app")?.getAttribute("data-theme") === "dark";
                   const preparedImage = preparePubChemStructureImage(event.currentTarget, darkTheme);
-                  if (preparedImage) setCroppedImageUrl(preparedImage);
+                  if (preparedImage)
+                    setCroppedImageUrl(preparedImage);
                 }}
                 onError={() => setImageUnavailable(true)}
               />
@@ -356,7 +362,8 @@ function preparePubChemStructureImage(image: HTMLImageElement, darkTheme: boolea
   sourceCanvas.width = image.naturalWidth;
   sourceCanvas.height = image.naturalHeight;
   const sourceContext = sourceCanvas.getContext("2d");
-  if (!sourceContext) return null;
+  if (!sourceContext)
+    return null;
 
   sourceContext.drawImage(image, 0, 0);
 
@@ -415,7 +422,8 @@ function preparePubChemStructureImage(image: HTMLImageElement, darkTheme: boolea
     croppedCanvas.width = right - left;
     croppedCanvas.height = bottom - top;
     const croppedContext = croppedCanvas.getContext("2d");
-    if (!croppedContext) return null;
+    if (!croppedContext)
+      return null;
 
     croppedContext.putImageData(sourceContext.getImageData(left, top, croppedCanvas.width, croppedCanvas.height), 0, 0);
     return croppedCanvas.toDataURL("image/png");
